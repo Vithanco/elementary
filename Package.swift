@@ -43,5 +43,12 @@ let package = Package(
             dependencies: ["Elementary", "ElementarySVG"],
             swiftSettings: swiftSettings
         ),
+        // Codegen smoke test for Embedded: an executable actually exercises `render()`
+        // so the byte-buffer rendering path is specialized/emitted (not just type-checked).
+        .executableTarget(
+            name: "EmbeddedRenderCheck",
+            dependencies: ["Elementary", "ElementarySVG"],
+            swiftSettings: swiftSettings
+        ),
     ]
 )

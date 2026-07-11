@@ -24,8 +24,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # NOTE: this only type-checks / emits modules (-emit-empty-object-file skips codegen),
+      # so it does NOT exercise the byte-buffer rendering path. The EmbeddedRenderCheck
+      # executable is excluded here because a bare-metal `none` target cannot be linked.
+      # A real codegen test lives in Sources/EmbeddedRenderCheck and needs a wasm embedded
+      # SDK (see build instructions in that target).
       - name: Build
         run: |
           swift build \
             --toolset Utilities/embedded-wasm.toolset.json \
-            --triple wasm32-unknown-none-wasm
+            --triple wasm32-unknown-none-wasm \
+            --target Elementary --target ElementarySVG
