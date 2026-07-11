@@ -27,11 +27,49 @@ jobs:
       # NOTE: this only type-checks / emits modules (-emit-empty-object-file skips codegen),
       # so it does NOT exercise the byte-buffer rendering path. The EmbeddedRenderCheck
       # executable is excluded here because a bare-metal `none` target cannot be linked.
-      # A real codegen test lives in Sources/EmbeddedRenderCheck and needs a wasm embedded
-      # SDK (see build instructions in that target).
+      # Real codegen is exercised by the `wasm-embedded-codegen` job below.
       - name: Build
         run: |
           swift build \
             --toolset Utilities/embedded-wasm.toolset.json \
             --triple wasm32-unknown-none-wasm \
             --target Elementary --target ElementarySVG
+
+  # Real-codegen test: build EmbeddedRenderCheck against the WebAssembly *embedded* SDK
+  # (wasm32-unknown-wasip1) so the byte-buffer rendering path is actually specialized and
+  # emitted, then run it to confirm the rendered output is correct. This is what catches a
+  # rendering regression or an Embedded codegen crash — the job above cannot.
+  wasm-embedded-codegen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: swift:6.3.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install WebAssembly embedded SDK
+        run: |
+          swift sdk install \
+            https://download.swift.org/swift-6.3.3-release/wasm-sdk/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE_wasm.artifactbundle.tar.gz \
+            --checksum cabfa08b73bb8ac783927ecd15fa386e99d0c139c5f232445067bcf58379cae7
+
+      - name: Build EmbeddedRenderCheck (forces real codegen)
+        run: |
+          swift build \
+            --product EmbeddedRenderCheck \
+            --swift-sdk swift-6.3.3-RELEASE_wasm-embedded
+
+      - name: Install wasmtime
+        run: |
+          apt-get update && apt-get install -y curl xz-utils
+          curl https://wasmtime.dev/install.sh -sSf | bash
+          echo "$HOME/.wasmtime/bin" >> "$GITHUB_PATH"
+
+      - name: Run and verify rendered output
+        run: |
+          wasm=.build/wasm32-unknown-wasip1/debug/EmbeddedRenderCheck.wasm
+          out=$(wasmtime run "$wasm")
+          echo "$out"
+          echo "$out" | grep -q '<svg class="icon"><g class="layer"><rect class="bg" /><circle /></g></svg>' \
+            || { echo "::error::unexpected Embedded render output"; exit 1; }
