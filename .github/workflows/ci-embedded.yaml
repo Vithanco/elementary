@@ -37,3 +37,7 @@ jobs:
 
       - name: Build
         run: swift build --swift-sdk swift-${{ matrix.swift }}-RELEASE_wasm-embedded
+
+      - name: Build Embedded example
+        working-directory: ./Examples/Embedded
+        run: swift build --swift-sdk swift-${{ matrix.swift }}-RELEASE_wasm-embedded
