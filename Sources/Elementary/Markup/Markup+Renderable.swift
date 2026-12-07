@@ -8,7 +8,6 @@ public extension MarkupContent {
         Body._render(html.body, into: &renderer, with: context)
     }
 
-    #if !hasFeature(Embedded)
     @inlinable
     static func _render<Renderer: _AsyncHTMLRendering>(
         _ html: consuming Self,
@@ -17,7 +16,6 @@ public extension MarkupContent {
     ) async throws {
         try await Body._render(html.body, into: &renderer, with: context)
     }
-    #endif
 }
 
 extension _AttributedContent: _Renderable where Content: _Renderable {
@@ -31,7 +29,6 @@ extension _AttributedContent: _Renderable where Content: _Renderable {
         Content._render(html.content, into: &renderer, with: context)
     }
 
-    #if !hasFeature(Embedded)
     @inlinable
     public static func _render<Renderer: _AsyncHTMLRendering>(
         _ html: consuming Self,
@@ -41,7 +38,6 @@ extension _AttributedContent: _Renderable where Content: _Renderable {
         context.prependAttributes(html._attributes)
         try await Content._render(html.content, into: &renderer, with: context)
     }
-    #endif
 }
 
 extension _RenderingContext {

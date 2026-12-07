@@ -20,7 +20,6 @@ public extension MarkupContent {
         return renderer.collect()
     }
 
-    #if !hasFeature(Embedded)
     /// Renders the HTML content into a stream writer.
     /// - Parameters:
     ///   - writer: The ``HTMLStreamWriter`` to write the rendered content to.
@@ -42,10 +41,8 @@ public extension MarkupContent {
         try await render(into: writer)
         return String(decoding: writer.result, as: UTF8.self)
     }
-    #endif
 }
 
-#if !hasFeature(Embedded)
 /// A type that write chunks of HTML content to a stream.
 ///
 /// Conform to this protocol to stream HTML responses efficiently.
@@ -54,4 +51,3 @@ public protocol HTMLStreamWriter {
     /// Writes a chunk of rendered HTML.
     mutating func write(_ bytes: ArraySlice<UInt8>) async throws
 }
-#endif

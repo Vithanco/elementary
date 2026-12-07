@@ -25,7 +25,6 @@ extension SVGElement {
         renderer.appendToken(.endTag(Tag.name, type: Tag.renderingType))
     }
 
-    #if !hasFeature(Embedded)
     @inlinable
     public static func _render<Renderer: _AsyncHTMLRendering>(
         _ svg: consuming Self,
@@ -44,5 +43,4 @@ extension SVGElement {
         try await Content._render(svg.content, into: &renderer, with: .emptyContext)
         try await renderer.appendToken(.endTag(Tag.name, type: Tag.renderingType))
     }
-    #endif
 }

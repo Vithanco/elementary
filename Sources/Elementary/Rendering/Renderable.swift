@@ -8,13 +8,11 @@ public protocol _Renderable {
         with context: consuming _RenderingContext
     )
 
-    #if !hasFeature(Embedded)
     static func _render<Renderer: _AsyncHTMLRendering>(
         _ html: consuming Self,
         into renderer: inout Renderer,
         with context: consuming _RenderingContext
     ) async throws
-    #endif
 }
 
 public struct _RenderingContext {
@@ -43,8 +41,6 @@ public protocol _HTMLRendering {
     mutating func appendToken(_ token: consuming _HTMLRenderToken)
 }
 
-#if !hasFeature(Embedded)
 public protocol _AsyncHTMLRendering {
     mutating func appendToken(_ token: consuming _HTMLRenderToken) async throws
 }
-#endif

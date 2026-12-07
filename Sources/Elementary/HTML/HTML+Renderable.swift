@@ -21,7 +21,6 @@ extension HTMLElement {
         renderer.appendToken(.endTag(Tag.name, type: Tag.renderingType))
     }
 
-    #if !hasFeature(Embedded)
     @inlinable
     public static func _render<Renderer: _AsyncHTMLRendering>(
         _ html: consuming Self,
@@ -36,7 +35,6 @@ extension HTMLElement {
         try await Content._render(html.content, into: &renderer, with: .emptyContext)
         try await renderer.appendToken(.endTag(Tag.name, type: Tag.renderingType))
     }
-    #endif
 }
 
 extension HTMLVoidElement {
@@ -52,7 +50,6 @@ extension HTMLVoidElement {
         )
     }
 
-    #if !hasFeature(Embedded)
     @inlinable
     public static func _render<Renderer: _AsyncHTMLRendering>(
         _ html: consuming Self,
@@ -64,7 +61,6 @@ extension HTMLVoidElement {
             .startTag(Tag.name, attributes: _MergedAttributes(html._attributes), isUnpaired: true, type: Tag.renderingType)
         )
     }
-    #endif
 }
 
 extension HTMLComment {
@@ -78,7 +74,6 @@ extension HTMLComment {
         renderer.appendToken(.comment(html.text))
     }
 
-    #if !hasFeature(Embedded)
     @inlinable
     public static func _render<Renderer: _AsyncHTMLRendering>(
         _ html: consuming Self,
@@ -88,7 +83,6 @@ extension HTMLComment {
         context.assertNoAttributes(self)
         try await renderer.appendToken(.comment(html.text))
     }
-    #endif
 }
 
 extension HTMLRaw {
@@ -102,7 +96,6 @@ extension HTMLRaw {
         renderer.appendToken(.raw(html.text))
     }
 
-    #if !hasFeature(Embedded)
     @inlinable
     public static func _render<Renderer: _AsyncHTMLRendering>(
         _ html: consuming Self,
@@ -112,5 +105,4 @@ extension HTMLRaw {
         context.assertNoAttributes(self)
         try await renderer.appendToken(.raw(html.text))
     }
-    #endif
 }
